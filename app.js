@@ -147,6 +147,14 @@ async function connect() {
 
 $("connect").addEventListener("click", connect);
 
+function itemField(item, ...keys) {
+  for (const key of keys) {
+    const value = item?.[key] ?? item?.attributes?.[key];
+    if (value !== undefined && value !== null && value !== "") return value;
+  }
+  return "";
+}
+
 function makeTrackCard(item, type = "song") {
   const row = document.createElement("div");
   row.className = "track";
@@ -161,9 +169,9 @@ function makeTrackCard(item, type = "song") {
   const info = document.createElement("div");
   info.className = "track-info";
   const title = document.createElement("strong");
-  title.textContent = item.attributes?.name || item.attributes?.title || "Untitled";
+  title.textContent = itemField(item, "name", "title") || "Untitled";
   const subtitle = document.createElement("small");
-  subtitle.textContent = item.attributes?.artistName || item.attributes?.curatorName || (type === "playlist" ? "Playlist" : type);
+  subtitle.textContent = itemField(item, "artistName", "curatorName") || (type === "playlist" ? "Playlist" : type);
   info.append(title, subtitle);
 
   const actions = document.createElement("div");
@@ -205,7 +213,7 @@ function selectPlaylist(id) {
     row.setAttribute("aria-pressed", String(selected));
   });
   const selected = libraryItems.find(item => item.id === id);
-  $("selected-playlist-name").textContent = selected?.attributes?.name || "Playlist selected";
+  $("selected-playlist-name").textContent = itemField(selected, "name", "title") || "Playlist selected";
   $("play-selected-playlist").disabled = !selected;
   $("selected-playlist-bar").hidden = !selected;
 }
@@ -230,14 +238,17 @@ async function playItem(item, type = "song") {
     renderRecent();
     updatePlayer();
   } catch (error) {
+    if (error?.name === "AbortError") {
+      console.warn("Apple Music cancelled the playback request.", error);
+      return;
+    }
     console.error("Playback failed", error);
     alert("Apple Music couldn't start this item: " + (error?.message || error));
   }
 }
 
 async function playLibraryPlaylist(playlist) {
-  const attributes = playlist.attributes || {};
-  const playParams = attributes.playParams || {};
+  const playParams = playlist.playParams || playlist.attributes?.playParams || {};
   const catalogID = playParams.globalId || playParams.globalID;
 
   // A library playlist ID is not a catalogue playlist ID. Use its catalogue
@@ -337,8 +348,12 @@ async function loadPlaylists() {
     const response = await music.api.library.playlists({ limit: 100 });
     // MusicKit's library endpoints return the resource array in data. Keep
     // compatibility with wrappers that expose the JSON:API data one level deeper.
-    const playlistData = response?.data?.data ?? response?.data ?? response?.results?.data ?? [];
-    libraryItems = Array.isArray(playlistData) ? playlistData : [];
+    const playlistData = Array.isArray(response) ? response
+      : Array.isArray(response?.data) ? response.data
+      : Array.isArray(response?.data?.data) ? response.data.data
+      : Array.isArray(response?.results?.data) ? response.results.data
+      : [];
+    libraryItems = playlistData;
     box.replaceChildren();
     box.classList.toggle("empty", libraryItems.length === 0);
     if (!libraryItems.length) {
