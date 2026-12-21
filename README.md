@@ -1,38 +1,27 @@
 # LyricStage
 
-A static browser karaoke player with two modes:
+LyricStage is an Apple Music-powered listening interface with a companion native SwiftUI project (kept outside this repository).
 
-- **Player:** open a local audio file and a matching `.ttml` file to display synchronised lyrics.
-- **Apple Music:** connect using your own Apple Music developer token, search the catalogue and play tracks with MusicKit JS.
-- **TTML Studio:** load an audio file, paste lyrics you have permission to use, use free, in-browser AI speech recognition to estimate word timestamps, manually stamp lines, and export a word-timed `.ttml` file.
+## Web app
+- Apple MusicKit JS catalogue search, library playlist browsing and playback.
+- One MusicKit player drives the Now Playing panel, progress bar, seek control and lyric timing. Local-file playback is a separate mode.
+- Search across songs, albums and playlists; explore genre/mood starting points.
+- Plain and word-timed karaoke lyric display using user-imported TTML.
+- TTML Studio for manually timing user-provided lyrics and exporting TTML.
+- Share the currently playing item where browser sharing is supported.
 
 ## Run locally
+Serve this folder with `python3 -m http.server 8000`, then open `http://localhost:8000`.
 
-No build tools or server are required. Open `index.html` in a modern browser. For the most consistent browser behaviour, serve the folder locally:
+## Apple Music
+The web app obtains a short-lived developer token from the private Cloudflare Worker configured for this project. Never place the MusicKit private signing key in this repository. Users must authorise Apple Music and meet Apple's subscription requirements for full playback.
 
-```bash
-python3 -m http.server 8000
-```
+## Native app
+The separate `LyricStageNative-Xcode.zip` project is intentionally not committed here. It uses MusicKit for Swift and omits persistent recommendations/social data. See its README for setup and platform notes.
 
-Then visit `http://localhost:8000`.
-
-## Apple Music setup
-
-Apple Music integration requires an Apple Developer account, a MusicKit identifier, and a signed Apple Music developer token. Paste the token into the Apple Music panel. Users also need an active Apple Music subscription for playback. Do not commit a private signing key or long-lived secrets to this repository. For a public deployment, generate short-lived developer tokens on a secure server rather than embedding signing credentials in client-side JavaScript.
-
-See [Apple MusicKit JS documentation](https://developer.apple.com/documentation/musickitjs).
-
-## TTML notes
-
-The player reads timed `<p>` elements and optional nested `<span>` word timings. TTML Studio can estimate word timestamps with the free Whisper Tiny English model in your browser, or you can time lines manually. AI estimates may need correction, especially with singing, backing vocals, or unclear audio. It does not fetch or reproduce copyrighted lyrics: paste lyrics you wrote, licensed, or otherwise have permission to use.
-
-## Deploy with GitHub Pages
-
-1. Push this folder to a GitHub repository.
-2. In the repository, open **Settings → Pages**.
-3. Choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
-4. Wait for the Pages URL to appear.
-
-## Current scope
-
-This is a client-side prototype. Apple Music playback is separate from the local HTML audio player; local TTML synchronisation is designed for local audio files. The first AI use downloads a speech model to your browser; inference runs locally and does not require an API key. The model is English-focused and singing recognition is imperfect. Cloud lyric storage and server-side generation are not included.
+## Limits
+- The web build does not have a backend. Social accounts, shared feeds, cross-device recommendation history and real-time friend activity are not implemented.
+- Genre exploration is catalogue search, not a personalised recommendation algorithm.
+- TTML is user-supplied; LyricStage does not fetch or reproduce copyrighted lyrics.
+- Apple Music crossfade and audio processing are not promised because MusicKit controls the protected stream.
+- Apple TV, visionOS and watchOS need device/simulator validation in Xcode.
