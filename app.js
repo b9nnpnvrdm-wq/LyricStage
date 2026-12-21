@@ -65,21 +65,89 @@ audio.addEventListener("timeupdate", () => {
 });
 audio.addEventListener("loadedmetadata", () => $("time-label").textContent = `00:00 / ${stamp(audio.duration).slice(3,8)}`);
 
-// Apple MusicKit JS: requires a developer token from the site owner.
+// Fetch a short-lived developer token from the private Cloudflare Worker.
+const TOKEN_ENDPOINT = "https://lyricstage-token.b9nnpnvrdm.workers.dev/";
+const APP_ICON = "https://b9nnpnvrdm-wq.github.io/LyricStage/icon.svg";
+
 $("connect-apple").addEventListener("click", async () => {
-  const token = $("apple-token").value.trim();
-  if (!token) return alert("Paste your Apple Music developer token first.");
+  const button = $("connect-apple");
+  button.disabled = true;
+  button.textContent = "Connecting…";
   try {
+    const response = await fetch(TOKEN_ENDPOINT);
+    if (!response.ok) throw new Error("Token service returned " + response.status);
+    const result = await response.json();
+    if (!result.token) throw new Error("Token service did not return a token");
+
     await new Promise((resolve,reject) => {
       if (window.MusicKit) resolve();
-      else { const start=Date.now(), timer=setInterval(()=>{if(window.MusicKit){clearInterval(timer);resolve()}else if(Date.now()-start>10000){clearInterval(timer);reject(new Error("MusicKit did not load"))}},100); }
+      else {
+        const start=Date.now();
+        const timer=setInterval(()=>{
+          if(window.MusicKit){clearInterval(timer);resolve();}
+          else if(Date.now()-start>10000){clearInterval(timer);reject(new Error("MusicKit did not load"));}
+        },100);
+      }
     });
-    await MusicKit.configure({developerToken:token, app:{name:"LyricStage",build:"1.0.0"}});
-    appleMusic = MusicKit.getInstance(); await appleMusic.authorize();
-    $("connect-apple").textContent = "Connected ✓";
-    $("connect-apple").disabled = true;
-  } catch(e) { alert("Apple Music connection failed: " + e.message); }
+
+    await MusicKit.configure({
+      developerToken: result.token,
+      app: {name:"LyricStage",build:"1.0.0",icon:APP_ICON}
+    });
+    appleMusic = MusicKit.getInstance();
+    await appleMusic.authorize();
+    button.textContent = "Connected ✓";
+    $("playlist-section").classList.remove("hidden");
+    await loadLibraryPlaylists();
+  } catch(e) {
+    button.disabled = false;
+    button.textContent = "Connect Apple Music";
+    alert("Apple Music connection failed: " + e.message);
+  }
 });
+
+async function loadLibraryPlaylists() {
+  const box = $("apple-playlists");
+  box.textContent = "Loading your playlists…";
+  try {
+    const response = await appleMusic.api.music("/v1/me/library/playlists", {limit:100});
+    const playlists = response.data?.data || [];
+    box.innerHTML = "";
+    if (!playlists.length) {
+      box.textContent = "No playlists found in your library.";
+      return;
+    }
+    playlists.forEach(playlist => {
+      const row = document.createElement("div");
+      row.className = "result";
+      const info = document.createElement("div");
+      const title = document.createElement("strong");
+      const detail = document.createElement("small");
+      const play = document.createElement("button");
+      title.textContent = playlist.attributes?.name || "Untitled playlist";
+      detail.textContent = "Your library";
+      play.className = "button";
+      play.textContent = "Play";
+      info.append(title, detail);
+      row.append(info, play);
+      box.append(row);
+      play.addEventListener("click", async () => {
+        try {
+          await appleMusic.setQueue({url: playlist.href});
+          await appleMusic.play();
+          $("track-title").textContent = title.textContent;
+          $("track-artist").textContent = "Apple Music playlist";
+          appleMode = true;
+        } catch(error) {
+          alert("Couldn't play this playlist: " + error.message);
+        }
+      });
+    });
+  } catch(error) {
+    box.textContent = "Couldn't load playlists: " + error.message;
+  }
+}
+
 $("search-apple").addEventListener("click", async () => {
   if (!appleMusic) return alert("Connect Apple Music first.");
   const q=$("apple-search").value.trim(); if(!q)return;
