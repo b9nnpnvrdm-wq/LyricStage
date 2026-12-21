@@ -17,3 +17,9 @@
 #apple-playlists .result{position:relative;z-index:1;display:flex;align-items:center;gap:12px;flex:0 0 auto;min-height:60px;overflow:visible}
 #apple-playlists .result>div{flex:1 1 auto;min-width:0}
 #apple-playlists .result button{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;flex:0 0 68px;min-width:68px;min-height:42px;pointer-events:auto;touch-action:manipulation}
+
+.karaoke-word{display:inline-block;transition:color .12s ease,text-shadow .12s ease}
+.karaoke-word.waiting{color:#777584}
+.karaoke-word.singing{color:#ff79b5;text-shadow:0 0 18px #ff4f9a99;transform:scale(1.06)}
+.karaoke-word.done{color:#fff}
+#ai-status{min-height:22px;overflow-wrap:anywhere}
