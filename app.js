@@ -13,7 +13,7 @@ let libraryItems = [];
 let playbackTimer = null;
 let isSeeking = false;
 
-const TOKEN_ENDPOINT = "https://lyricstage-token.b9nnpvrdm.workers.dev/";
+const TOKEN_ENDPOINT = "https://lyricstage-token.b9nnpnvrdm.workers.dev/";
 const APP_ICON = "https://b9nnpvrdm-wq.github.io/LyricStage/icon.svg";
 
 function page(name) {
