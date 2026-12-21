@@ -153,7 +153,8 @@ async function loadLibraryPlaylists() {
       box.append(row);
       play.addEventListener("click", async () => {
         try {
-          await appleMusic.setQueue({url: playlist.href});
+          const playlistURL = new URL(playlist.href, "https://api.music.apple.com").href;
+          await appleMusic.setQueue({url: playlistURL});
           await appleMusic.play();
           $("track-title").textContent = title.textContent;
           $("track-artist").textContent = "Apple Music playlist";
