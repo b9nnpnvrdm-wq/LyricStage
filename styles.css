@@ -121,3 +121,46 @@
   position:static;
   pointer-events:auto;
 }
+
+
+/* Keep action buttons inside each result card, even when the panel is narrow. */
+#apple-results .result,
+#apple-playlists .result {
+  position:relative;
+  display:flex;
+  align-items:center;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  overflow:hidden;
+  padding-right:82px;
+}
+#apple-results .result>div,
+#apple-playlists .result>div {
+  flex:1 1 auto;
+  width:0;
+  min-width:0;
+  overflow:hidden;
+}
+#apple-results .result button,
+#apple-playlists .result button {
+  position:absolute;
+  top:50%;
+  right:8px;
+  transform:translateY(-50%);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:66px;
+  min-width:66px;
+  max-width:66px;
+  height:40px;
+  min-height:40px;
+  padding:8px 10px;
+  z-index:3;
+  pointer-events:auto;
+}
+#apple-results .result img {
+  flex:0 0 42px;
+}
