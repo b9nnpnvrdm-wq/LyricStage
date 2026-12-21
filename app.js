@@ -278,13 +278,18 @@ async function search(query, container) {
   loading.textContent = "Searching Apple Music…";
   container.append(loading);
   try {
-    // MusicKit JS returns catalogue search groups directly on the response:
-    // { songs: { data: [...] }, albums: { data: [...] }, playlists: { data: [...] } }.
-    // It does not wrap them in response.data.results.
     const response = await music.api.search(query, { types: "songs,albums,playlists", limit: 25 });
+    console.log("LyricStage Apple Music search response:", response);
     container.replaceChildren();
-    const results = response?.results || response || {};
-    const resources = value => Array.isArray(value) ? value : (Array.isArray(value?.data) ? value.data : []);
+    // MusicKit response wrappers vary by version: support direct groups and
+    // JSON:API-style data/results wrappers.
+    const results = response?.data?.results || response?.results || response?.data || response || {};
+    const resources = value => {
+      if (Array.isArray(value)) return value;
+      if (Array.isArray(value?.data)) return value.data;
+      if (Array.isArray(value?.data?.data)) return value.data.data;
+      return [];
+    };
     const groups = [
       ["Songs", resources(results.songs), "song"],
       ["Albums", resources(results.albums), "album"],
