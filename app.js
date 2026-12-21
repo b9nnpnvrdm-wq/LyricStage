@@ -153,8 +153,8 @@ async function loadLibraryPlaylists() {
       box.append(row);
       play.addEventListener("click", async () => {
         try {
-          const playlistURL = new URL(playlist.href, "https://api.music.apple.com").href;
-          await appleMusic.setQueue({url: playlistURL});
+          // MusicKit expects a playlist descriptor here, not the library API href.
+          await appleMusic.setQueue({playlist: playlist.id});
           await appleMusic.play();
           $("track-title").textContent = title.textContent;
           $("track-artist").textContent = "Apple Music playlist";
@@ -182,7 +182,18 @@ $("search-apple").addEventListener("click", async () => {
       const info=document.createElement("div"), title=document.createElement("strong"), artist=document.createElement("small"), play=document.createElement("button");
       title.textContent=song.attributes.name;artist.textContent=song.attributes.artistName;play.className="button";play.textContent="Play";
       info.append(title,artist);row.append(img,info,play);box.append(row);
-      play.addEventListener("click",async()=>{await appleMusic.setQueue({song:song.id});await appleMusic.play();$("track-title").textContent=song.attributes.name;$("track-artist").textContent=song.attributes.artistName;appleMode=true;});
+      play.addEventListener("click",async()=>{
+        play.disabled=true;
+        try {
+          await appleMusic.setQueue({song:song.id});
+          await appleMusic.play();
+          $("track-title").textContent=song.attributes.name;
+          $("track-artist").textContent=song.attributes.artistName;
+          appleMode=true;
+        } catch(error) {
+          alert("Couldn't play this song: "+error.message);
+        } finally { play.disabled=false; }
+      });
     });
     if(!box.children.length)box.textContent="No songs found.";
   } catch(e){box.textContent="Search failed: "+e.message;}
