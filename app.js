@@ -106,6 +106,8 @@ $("connect-apple").addEventListener("click", async () => {
   }
 });
 
+$("refresh-playlists").addEventListener("click", loadLibraryPlaylists);
+
 async function loadLibraryPlaylists() {
   const box = $("apple-playlists");
   box.textContent = "Loading your playlists…";
