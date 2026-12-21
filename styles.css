@@ -9,3 +9,11 @@
 #apple-playlists .result>div{min-width:0;overflow:hidden}
 #apple-playlists .result strong,#apple-playlists .result small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #apple-playlists .result button{flex:0 0 auto;min-width:64px;min-height:40px}
+
+
+/* Playlist controls must stay above the scrollable list and remain clickable. */
+#playlist-section{position:relative;isolation:isolate;overflow:visible}
+#apple-playlists{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;max-height:225px;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable}
+#apple-playlists .result{position:relative;z-index:1;display:flex;align-items:center;gap:12px;flex:0 0 auto;min-height:60px;overflow:visible}
+#apple-playlists .result>div{flex:1 1 auto;min-width:0}
+#apple-playlists .result button{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;flex:0 0 68px;min-width:68px;min-height:42px;pointer-events:auto;touch-action:manipulation}
