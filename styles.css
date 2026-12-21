@@ -164,3 +164,57 @@
 #apple-results .result img {
   flex:0 0 42px;
 }
+
+
+/* Layout containment: the library column must never paint over Now Playing. */
+.columns {
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr);
+}
+.columns > .panel {
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+}
+#apple-source,
+#apple-source .search-row,
+#apple-results,
+#playlist-section,
+#apple-playlists {
+  min-width:0;
+  max-width:100%;
+  width:100%;
+  box-sizing:border-box;
+}
+#apple-results .result,
+#apple-playlists .result {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 68px;
+  gap:10px;
+  align-items:center;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  padding:9px;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+#apple-results .result {
+  grid-template-columns:42px minmax(0,1fr) 68px;
+}
+#apple-results .result>div,
+#apple-playlists .result>div {
+  min-width:0;
+  width:auto;
+  overflow:hidden;
+}
+#apple-results .result button,
+#apple-playlists .result button {
+  position:static;
+  transform:none;
+  width:68px;
+  min-width:68px;
+  max-width:68px;
+  min-height:40px;
+  justify-self:end;
+  z-index:auto;
+}
