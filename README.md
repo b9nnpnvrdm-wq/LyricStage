@@ -4,7 +4,7 @@ A static browser karaoke player with two modes:
 
 - **Player:** open a local audio file and a matching `.ttml` file to display synchronised lyrics.
 - **Apple Music:** connect using your own Apple Music developer token, search the catalogue and play tracks with MusicKit JS.
-- **TTML Studio:** load an audio file, paste lyrics you have permission to use, stamp each line at the current playback position, and export a `.ttml` file.
+- **TTML Studio:** load an audio file, paste lyrics you have permission to use, use free, in-browser AI speech recognition to estimate word timestamps, manually stamp lines, and export a word-timed `.ttml` file.
 
 ## Run locally
 
@@ -24,7 +24,7 @@ See [Apple MusicKit JS documentation](https://developer.apple.com/documentation/
 
 ## TTML notes
 
-The player reads timed `<p>` elements using TTML `begin` and optional `end` attributes. The generator exports line-level timing. It does not fetch or reproduce copyrighted lyrics: paste lyrics you wrote, licensed, or otherwise have permission to use.
+The player reads timed `<p>` elements and optional nested `<span>` word timings. TTML Studio can estimate word timestamps with the free Whisper Tiny English model in your browser, or you can time lines manually. AI estimates may need correction, especially with singing, backing vocals, or unclear audio. It does not fetch or reproduce copyrighted lyrics: paste lyrics you wrote, licensed, or otherwise have permission to use.
 
 ## Deploy with GitHub Pages
 
@@ -35,4 +35,4 @@ The player reads timed `<p>` elements using TTML `begin` and optional `end` attr
 
 ## Current scope
 
-This is a client-side prototype. Apple Music playback is separate from the local HTML audio player; local TTML synchronisation is designed for local audio files. Word-level highlighting, cloud lyric storage, and server-side lyric generation are not included yet.
+This is a client-side prototype. Apple Music playback is separate from the local HTML audio player; local TTML synchronisation is designed for local audio files. The first AI use downloads a speech model to your browser; inference runs locally and does not require an API key. The model is English-focused and singing recognition is imperfect. Cloud lyric storage and server-side generation are not included.
