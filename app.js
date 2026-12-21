@@ -278,13 +278,17 @@ async function search(query, container) {
   loading.textContent = "Searching Apple Music…";
   container.append(loading);
   try {
+    // MusicKit JS returns catalogue search groups directly on the response:
+    // { songs: { data: [...] }, albums: { data: [...] }, playlists: { data: [...] } }.
+    // It does not wrap them in response.data.results.
     const response = await music.api.search(query, { types: "songs,albums,playlists", limit: 25 });
     container.replaceChildren();
-    const results = response?.data?.results || response?.results || {};
+    const results = response?.results || response || {};
+    const resources = value => Array.isArray(value) ? value : (Array.isArray(value?.data) ? value.data : []);
     const groups = [
-      ["Songs", results.songs?.data || [], "song"],
-      ["Albums", results.albums?.data || [], "album"],
-      ["Playlists", results.playlists?.data || [], "playlist"]
+      ["Songs", resources(results.songs), "song"],
+      ["Albums", resources(results.albums), "album"],
+      ["Playlists", resources(results.playlists), "playlist"]
     ];
     for (const [label, items, type] of groups) {
       if (!items.length) continue;
@@ -326,8 +330,10 @@ async function loadPlaylists() {
   $("play-selected-playlist").disabled = true;
   try {
     const response = await music.api.library.playlists({ limit: 100 });
-    libraryItems = response?.data?.data || response?.data || [];
-    if (!Array.isArray(libraryItems)) libraryItems = [];
+    // MusicKit's library endpoints return the resource array in data. Keep
+    // compatibility with wrappers that expose the JSON:API data one level deeper.
+    const playlistData = response?.data?.data ?? response?.data ?? response?.results?.data ?? [];
+    libraryItems = Array.isArray(playlistData) ? playlistData : [];
     box.replaceChildren();
     box.classList.toggle("empty", libraryItems.length === 0);
     if (!libraryItems.length) {
