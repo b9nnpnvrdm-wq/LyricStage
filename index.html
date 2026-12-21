@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <title>LyricStage — Karaoke Player</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://js-cdn.music.apple.com/musickit/v3/musickit.js" async></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-icon">♫</span> LyricStage</a>
+    <nav><button class="nav-btn active" data-page="player">Player</button><button class="nav-btn" data-page="generator">TTML Studio</button></nav>
+    <span class="badge">BETA</span>
+  </header>
+  <main>
+    <section id="player-page" class="page">
+      <div class="hero"><div><p class="eyebrow">YOUR MUSIC, YOUR WORDS</p><h1>Sing along.<br><span>On your terms.</span></h1><p class="sub">Play Apple Music or your own MP3s, then follow perfectly timed TTML lyrics.</p></div><div class="note-art">♫</div></div>
+      <div class="columns">
+        <section class="panel library"><div class="panel-head"><div><p class="eyebrow">MUSIC SOURCE</p><h2>Choose your track</h2></div></div>
+          <div class="source-tabs"><button class="source-tab active" data-source="local">Local files</button><button class="source-tab" data-source="apple">Apple Music</button></div>
+          <div id="local-source" class="source-pane"><label class="dropzone" for="audio-file"><span class="upload-icon">↑</span><strong>Open an MP3</strong><small>Choose an audio file from this device</small></label><input id="audio-file" type="file" accept="audio/*" hidden><label class="file-label" for="ttml-file">＋ Load matching .ttml lyrics</label><input id="ttml-file" type="file" accept=".ttml,.xml,application/ttml+xml" hidden><p id="file-status" class="muted">No local track loaded yet.</p></div>
+          <div id="apple-source" class="source-pane hidden"><p class="muted">Connect with an Apple Music developer token to search and play your Apple Music library. A subscription is required for playback.</p><label class="field-label" for="apple-token">Developer token</label><input id="apple-token" class="text-input" type="password" placeholder="Paste your Apple Music developer token"><button id="connect-apple" class="button primary full">Connect Apple Music</button><div class="search-row"><input id="apple-search" class="text-input" placeholder="Search songs or artists"><button id="search-apple" class="button">Search</button></div><div id="apple-results" class="results"></div></div>
+        </section>
+        <section class="panel now-playing"><div class="panel-head"><div><p class="eyebrow">NOW PLAYING</p><h2 id="track-title">Nothing playing</h2><p id="track-artist" class="muted">Choose a track to begin</p></div><span class="live-dot"></span></div><div class="lyrics-stage" id="lyrics-stage"><p class="lyrics-placeholder">Your lyrics will appear here</p></div><audio id="audio" controls></audio><div class="playback-foot"><span id="time-label">00:00 / 00:00</span><span id="lyric-state">Waiting for lyrics</span></div></section>
+      </div>
+      <p class="notice">TTML files stay on your device. Apple Music playback is provided by Apple MusicKit JS and follows Apple's availability and subscription rules.</p>
+    </section>
+    <section id="generator-page" class="page hidden">
+      <div class="hero compact"><div><p class="eyebrow">TTML STUDIO</p><h1>Make lyrics <span>karaoke-ready.</span></h1><p class="sub">Bring your own lyrics, time each line to your audio, and export a TTML file.</p></div><div class="note-art">✎</div></div>
+      <div class="studio-grid">
+        <section class="panel"><p class="eyebrow">STEP 1 · AUDIO</p><h2>Load a song</h2><label class="dropzone slim" for="studio-audio"><span class="upload-icon">↑</span><strong>Choose audio file</strong><small>MP3, WAV, M4A and browser-supported audio</small></label><input id="studio-audio" type="file" accept="audio/*" hidden><audio id="studio-player" controls></audio><div class="playback-foot"><span id="studio-time">00:00.000</span><span>Play, pause, then stamp each line</span></div></section>
+        <section class="panel"><p class="eyebrow">STEP 2 · LYRICS</p><h2>Add your lines</h2><p class="muted">Paste lyrics you have the right to use. Put each line on a separate row.</p><textarea id="lyrics-input" class="lyrics-input" placeholder="First line of your lyrics&#10;Second line of your lyrics&#10;Third line..."></textarea><button id="build-lines" class="button primary full">Create timing rows</button></section>
+      </div>
+      <section class="panel timing-panel"><div class="panel-head"><div><p class="eyebrow">STEP 3 · TIMING</p><h2>Sync each line</h2></div><button id="export-ttml" class="button primary" disabled>Export .ttml ↓</button></div><p class="muted">Play the song and press “Stamp current time” when each line starts. You can edit the time manually.</p><div id="timing-rows" class="timing-rows"><p class="muted">Your timing rows will appear here.</p></div></section>
+    </section>
+  </main>
+  <footer>Made for local karaoke sessions · <a href="https://developer.apple.com/documentation/musickitjs" target="_blank" rel="noreferrer">Apple MusicKit JS docs</a></footer>
+  <script src="app.js"></script>
+</body>
+</html>
