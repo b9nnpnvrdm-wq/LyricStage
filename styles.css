@@ -23,3 +23,55 @@
 .karaoke-word.singing{color:#ff79b5;text-shadow:0 0 18px #ff4f9a99;transform:scale(1.06)}
 .karaoke-word.done{color:#fff}
 #ai-status{min-height:22px;overflow-wrap:anywhere}
+
+
+/* Final playlist layout: reserve a fixed column for every Play button. */
+#apple-source,
+#playlist-section,
+#apple-playlists {
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+#playlist-section {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  overflow:hidden;
+}
+#apple-playlists {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding:0 4px 0 0;
+}
+#apple-playlists .result {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 68px;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:60px;
+  overflow:hidden;
+}
+#apple-playlists .result>div {
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+}
+#apple-playlists .result button {
+  display:flex;
+  width:68px;
+  min-width:68px;
+  max-width:68px;
+  justify-self:end;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+  position:static;
+  pointer-events:auto;
+}
